@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/bricolage-grotesque/standard.css';
 import '../styles/global.css';
+import font from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2?url';
 import { site } from '../site.js';
 
 const { title, description = site.description, section = '' } = Astro.props;
@@ -14,6 +15,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{title ? `${title} – ${site.name}` : site.name}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:title" content={title ?? site.name} />
     <meta property="og:description" content={description} />

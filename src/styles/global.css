@@ -120,7 +120,7 @@ dl { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 4px 16px; }
 dt { opacity: 0.72; }
 .world figure { align-self: stretch; display: flex; flex-direction: column; min-height: 560px; }
 .world .viewer { flex: 1; }
-.world figcaption { font-size: 15px; line-height: 20px; text-align: center; }
+.world figcaption { text-wrap: balance; font-size: 15px; line-height: 20px; text-align: center; }
 .viewer { position: relative; min-height: 0; }
 .viewer canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity 400ms var(--ease); }
 .viewer canvas:active { cursor: grabbing; }
@@ -210,12 +210,11 @@ dt { opacity: 0.72; }
 }
 @media (max-width: 900px) {
   body { font-size: 16px; line-height: 26px; }
-  .top { gap: 20px; }
-  .top nav { gap: 20px; }
+  .top, .top nav { gap: clamp(8px, 5.5vw - 8px, 20px); }
   .level { height: auto; max-height: none; min-height: 0; display: flex; flex-direction: column; }
   .level h1 { position: static; width: auto; padding: 32px var(--gutter) 0; font-size: clamp(44px, 13vw, 80px); }
-  .stage { position: relative; height: min(124vw, 600px); inset: auto; margin-top: -8px; }
-  .stage canvas { mask-image: linear-gradient(transparent, #000 72px); }
+  .stage { position: relative; height: min(104vw, 640px); inset: auto; }
+  .stage canvas { mask-image: linear-gradient(transparent, #000 32px); }
   .hint { left: var(--gutter); bottom: 20px; }
   .label { height: 28px; padding: 0 8px; font-size: 14px; }
   .world { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 48px var(--gutter); }
@@ -233,12 +232,14 @@ dt { opacity: 0.72; }
   .project aside h2 { display: none; }
   .banner { height: 380px; }
   .project h1, .aside-title, .resume-head h1 { font-size: 48px; }
-  .about-grid { grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+  .about-grid { grid-template-columns: minmax(0, 1fr); margin-top: 32px; }
+  .portrait { order: -1; }
   .page { padding: 32px var(--gutter) 80px; }
   .rows { grid-template-columns: minmax(0, 1fr); }
   .rows dt { padding-bottom: 0; }
   .rows dd { border: 0; padding-top: 4px; }
 }
+@media (max-width: 350px) { .top { font-size: 15px; } .brand { gap: 6px; font-size: 17px; } }
 @media (max-width: 640px) {
   .figures, .figures.three { grid-template-columns: minmax(0, 1fr); }
   .resume-head { flex-direction: column; align-items: start; }

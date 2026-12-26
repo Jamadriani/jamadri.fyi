@@ -182,40 +182,33 @@ export function startLevel(root) {
     invalidate();
   });
 
-  /* Camera. The level hugs the right edge so the headline keeps its space. */
-  const view = { w: 1, h: 1, half: 8.6, u: 0, v: 0, stacked: false };
-  const shift = new THREE.Vector2();
+  /* Camera. Beside the headline the level hugs the right edge. Under it, on a
+     phone, the whole level is centred and scaled to the width of the screen. */
+  const view = { w: 1, h: 1, half: 8.6, u: 0, v: 0 };
   function resize() {
     const { width, height } = canvas.getBoundingClientRect();
     if (!width || !height) return;
     view.w = width; view.h = height;
-    view.stacked = innerWidth <= 900;
+    const stacked = matchMedia('(max-width: 900px)').matches;
     const aspect = width / height;
-    view.half = view.stacked ? 7 : Math.max(8.7, 14.6 / aspect);
-    view.u = view.stacked ? 2 : 14.6 - view.half * aspect;
-    view.v = view.stacked ? -1.2 : 0.7;
+    view.half = Math.max(stacked ? 9.9 : 8.7, (stacked ? 9.5 : 14.6) / aspect);
+    view.u = stacked ? 5 : 14.6 - view.half * aspect;
+    view.v = stacked ? 0.4 : 0.7;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(width, height, false);
     Object.assign(camera, { left: -view.half * aspect, right: view.half * aspect, top: view.half, bottom: -view.half });
     camera.updateProjectionMatrix();
-    placeCamera(true);
+    placeCamera();
     invalidate();
   }
   const right = new THREE.Vector3(DIAG, 0, -DIAG);
   const forward = new THREE.Vector3(24, 21, 24).normalize();
   const up = new THREE.Vector3().crossVectors(forward, right).normalize();
   const eye = new THREE.Vector3();
-  function placeCamera(snap) {
-    // On a phone the level is wider than the screen, so the camera follows.
-    const wantU = view.stacked ? THREE.MathUtils.clamp((pos.x - pos.z) * DIAG + 2.4, 0.5, 10.5) - view.u : 0;
-    const wantV = view.stacked ? THREE.MathUtils.clamp(pos.y * 0.85 - (pos.x + pos.z) * 0.37 + 0.6, -4, 5) - view.v : 0;
-    const k = snap || reduced.matches ? 1 : 0.06;
-    shift.x += (wantU - shift.x) * k;
-    shift.y += (wantV - shift.y) * k;
-    eye.copy(forward).multiplyScalar(60).addScaledVector(right, view.u + shift.x).addScaledVector(up, view.v + shift.y);
+  function placeCamera() {
+    eye.copy(forward).multiplyScalar(60).addScaledVector(right, view.u).addScaledVector(up, view.v);
     camera.position.copy(eye);
     camera.lookAt(eye.sub(forward));
-    return Math.abs(wantU - shift.x) + Math.abs(wantV - shift.y) > 0.01;
   }
 
   /* Input */
@@ -287,7 +280,7 @@ export function startLevel(root) {
   }
   function keepInside(p, margin) {
     // The edges of the screen are the edges of the level.
-    const reach = view.stacked ? [-6, 15] : [view.u - view.half * (view.w / view.h) + 1, 14.2];
+    const reach = [view.u - view.half * (view.w / view.h) + 0.8, 14.2];
     let u = (p.x - p.z) * DIAG, v = (p.x + p.z) * DIAG;
     const cu = THREE.MathUtils.clamp(u, reach[0] + margin, reach[1] - margin);
     const cv = THREE.MathUtils.clamp(v, -8, 12.4 - margin);
@@ -380,7 +373,9 @@ export function startLevel(root) {
   const spot = new THREE.Vector3();
   function pin(el, x, y, z) {
     spot.set(x, y, z).project(camera);
-    el.style.transform = `translate(${(((spot.x + 1) / 2) * view.w).toFixed(1)}px, ${(((1 - spot.y) / 2) * view.h).toFixed(1)}px) translate(-50%, -100%)`;
+    const half = el.offsetWidth / 2 + 8; // keep the whole label on screen
+    const left = THREE.MathUtils.clamp(((spot.x + 1) / 2) * view.w, half, view.w - half);
+    el.style.transform = `translate(${left.toFixed(1)}px, ${(((1 - spot.y) / 2) * view.h).toFixed(1)}px) translate(-50%, -100%)`;
   }
   function updateLabels() {
     const now = labels.find(({ plot }) => pos.x > plot.x[0] && pos.x < plot.x[1] && pos.z > plot.z[0] && pos.z < plot.z[1] && pos.y >= plot.y - 0.1) ?? null;
@@ -422,12 +417,11 @@ export function startLevel(root) {
       light = THREE.MathUtils.clamp(light + Math.sign(wantLight - light) * dt * 3.2, 0, 1);
       applyLight();
     }
-    const camMoving = placeCamera(false);
     updateLabels();
     renderer.render(scene, camera);
     root.classList.add('ready');
 
-    const busy = keys.size || goal.on || !grounded || Math.abs(turn) > 0.01 || squash > 0 || ballVel.lengthSq() > 0 || light !== wantLight || camMoving;
+    const busy = keys.size || goal.on || !grounded || Math.abs(turn) > 0.01 || squash > 0 || ballVel.lengthSq() > 0 || light !== wantLight;
     frame = busy && visible ? requestAnimationFrame(tick) : 0;
   }
   new IntersectionObserver(([entry]) => {
