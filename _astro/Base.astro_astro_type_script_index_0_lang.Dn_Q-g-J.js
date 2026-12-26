@@ -1,0 +1,1 @@
+import{n,t}from"./theme.C0YKUw1J.js";var e=document.querySelector(`.theme`),r=()=>e.setAttribute(`aria-pressed`,String(t()===`dark`));e.addEventListener(`click`,n),addEventListener(`themechange`,r),r();

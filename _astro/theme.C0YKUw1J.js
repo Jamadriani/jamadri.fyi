@@ -1,0 +1,1 @@
+var e=()=>document.documentElement.dataset.theme;function t(){let t=e()===`dark`?`light`:`dark`;document.documentElement.dataset.theme=t;try{localStorage.setItem(`theme`,t)}catch{}dispatchEvent(new Event(`themechange`))}export{t as n,e as t};
