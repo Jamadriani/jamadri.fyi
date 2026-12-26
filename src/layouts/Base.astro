@@ -4,23 +4,36 @@ import '../styles/global.css';
 import font from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2?url';
 import { site } from '../site.js';
 
-const { title, description = site.description, section = '' } = Astro.props;
+const { title, description = site.description, section = '', about = null } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const fullTitle = title ? `${title} – ${site.name}` : `${site.name} – Games and tools made with AI`;
+const missing = Astro.url.pathname.startsWith('/404');
+
+// The same facts as on the page, in the form search engines and AI assistants read.
+const person = { '@type': 'Person', '@id': new URL('/#jamadri', Astro.site), name: site.name, url: Astro.site, image: new URL('/images/jamadri.webp', Astro.site), description: site.description, sameAs: [site.github] };
+const facts = { '@context': 'https://schema.org', '@graph': [person, { '@type': 'WebSite', name: site.name, url: Astro.site, author: { '@id': person['@id'] } }, ...(about ? [{ ...about, url: canonical, author: { '@id': person['@id'] } }] : [])] };
 ---
 <!doctype html>
 <html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title ? `${title} – ${site.name}` : site.name}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta property="og:title" content={title ?? site.name} />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title ?? fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL('/images/share.jpg', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A small 3D level with a yellow character, next to the words: I make games and tools, and AI writes the code" />
+    {!missing && <script is:inline type="application/ld+json" set:html={JSON.stringify(facts)} />}
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       try {

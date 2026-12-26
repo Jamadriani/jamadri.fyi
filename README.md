@@ -6,8 +6,24 @@ A portfolio with a level you can walk around. AI coding agents wrote the code, d
 npm install
 npm run dev      # http://localhost:4321
 npm run build    # writes the site to dist/
-npm run deploy   # builds and publishes to https://jamadri.fyi
+npm test         # opens the built site in a browser and checks it
+npm run deploy   # builds, tests, then publishes to https://jamadri.fyi
 ```
+
+The tests need a browser once per computer: `npx playwright-core install chromium-headless-shell`.
+
+## Where things live
+
+- **Hosting:** Cloudflare Workers, set up in `wrangler.jsonc`. Sign in once with `npx wrangler login`. `www-redirect/` is a tiny Worker that sends www.jamadri.fyi to jamadri.fyi.
+- **Domain:** bought at Porkbun, DNS records at Cloudflare.
+- **Email:** Porkbun forwards contact@jamadri.fyi. It needs the two MX records and the SPF TXT record at Cloudflare.
+- **Caching and security headers:** `public/_headers`.
+
+## Undo a bad publish
+
+`npx wrangler rollback` puts the previous version back. `npx wrangler deployments list` shows them all.
+
+To look at a change before it goes live, run `npm run build` and then `npx wrangler versions upload`. It prints a preview link.
 
 ## Fill it in
 

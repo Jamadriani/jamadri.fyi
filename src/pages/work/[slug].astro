@@ -20,7 +20,7 @@ const groups = [['Finished', false], ['In greybox', true]]
   .filter(({ items }) => items.length);
 const cls = data.placeholder ? 'todo' : undefined;
 ---
-<Base title={data.title} description={data.placeholder ? undefined : data.summary} section="work">
+<Base title={data.title} description={data.placeholder ? undefined : data.summary} section="work" about={data.placeholder ? null : { '@type': 'CreativeWork', name: data.title, description: data.summary, dateCreated: data.year, sameAs: data.links.map((l) => l.href) }}>
   <div class="project">
     <aside>
       <p class="aside-title">Work</p>

@@ -1,0 +1,8 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "jamadri-fyi-www",
+  "main": "index.js",
+  "compatibility_date": "2026-12-26",
+  "workers_dev": false,
+  "routes": [{ "pattern": "www.jamadri.fyi", "custom_domain": true }]
+}
