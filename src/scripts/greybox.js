@@ -72,6 +72,30 @@ function part(geometry, color, x, y, z) {
   return mesh;
 }
 
+// A launch pad. The arrows point the way it throws you.
+export function launchPad() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const g = canvas.getContext('2d');
+  g.fillStyle = YELLOW;
+  g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = '#1d2124';
+  g.lineWidth = 15;
+  for (const y of [46, 82]) { g.beginPath(); g.moveTo(30, y + 16); g.lineTo(64, y - 12); g.lineTo(98, y + 16); g.stroke(); }
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  map.flipY = false;
+  const group = new THREE.Group();
+  const base = part(new THREE.BoxGeometry(1.04, 0.06, 1.04), '#4a5157', 0, 0.03, 0);
+  const side = plain(YELLOW), top = new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0 });
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.08, 0.92), [side, side, top, side, side, side]);
+  plate.position.y = 0.1;
+  plate.receiveShadow = true;
+  group.add(base, plate);
+  return { group, plate, glow: top };
+}
+
 // Stand-ins for the projects that are not finished yet.
 export function pawn() {
   const group = new THREE.Group();

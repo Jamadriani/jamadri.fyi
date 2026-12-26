@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { box, pawn, gear, flag, gridMaterial, YELLOW } from './greybox.js';
+import { box, pawn, gear, flag, launchPad, gridMaterial, YELLOW } from './greybox.js';
+import { createRouter } from './route.js';
 import { currentTheme, toggleTheme } from './theme.js';
 
 const STEP = 0.4, GRAVITY = 24, JUMP = 8.1, SPEED = 5.4, HALF = 0.36, HEIGHT = 1.6, BALL = 0.85;
@@ -14,6 +15,12 @@ const PLOTS = {
   'untitled-tool': { x: [0.5, 4.5], z: [-7, -3], y: 3.3, label: [2.3, 6.4, -5.2] },
   'untitled-jam': { x: [4, 8], z: [-11.5, -8.2], y: 5, label: [6, 8.4, -10] },
 };
+// Launch pads: where they lie, and where they throw you.
+const PADS = [
+  { from: [2.2, 0.5, 3.3], to: [5.7, 1, 0.6], r: 0.5 },     // start to T3dstudio
+  { from: [5.2, 2.4, -5], to: [3.6, 3.3, -4.6], r: 0.5 },   // over the end of the bridge
+  { from: [3.4, 3.3, -6.2], to: [5.2, 5, -8.7], r: 0.5 },       // up to the flag
+];
 const SWITCH = { x: 12, z: 3, r: 0.8 };
 
 export function startLevel(root) {
@@ -50,7 +57,8 @@ export function startLevel(root) {
     const mesh = box(from, to, color);
     scene.add(mesh);
     targets.push(mesh);
-    solids.push({ a: from, b: to });
+    mesh.userData = { a: from, b: to };
+    solids.push(mesh.userData);
     return mesh;
   };
   const block = (from, to) => solids.push({ a: from, b: to });
@@ -126,6 +134,14 @@ export function startLevel(root) {
   button.receiveShadow = plate.receiveShadow = true;
   scene.add(post, shade, bulb, lamp, plate, button);
 
+  const pads = PADS.map((spec) => {
+    const pad = { ...spec, ...launchPad(), kick: 0 };
+    pad.group.position.set(...spec.from);
+    pad.group.rotation.y = Math.atan2(spec.to[0] - spec.from[0], spec.to[2] - spec.from[2]);
+    scene.add(pad.group);
+    return pad;
+  });
+
   /* The player */
   const player = new THREE.Group();
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.46, 0.72, 10, 32), new THREE.MeshLambertMaterial({ color: YELLOW, emissive: YELLOW, emissiveIntensity: 0 }));
@@ -137,7 +153,7 @@ export function startLevel(root) {
   player.add(body, visor);
   scene.add(player);
   const pos = new THREE.Vector3(1.6, 0.5, 4), vel = new THREE.Vector3();
-  let grounded = true, ledge = 0, wantJump = 0, facing = 0.9, wantFacing = 0.9, squash = 0;
+  let grounded = true, facing = 0.9, wantFacing = 0.9, squash = 0;
 
   // The exercise ball, for the other half of my week.
   const ballCanvas = document.createElement('canvas');
@@ -172,6 +188,7 @@ export function startLevel(root) {
     scene.background.lerpColors(day.bg, night.bg, light);
     scene.fog.color.copy(scene.background);
     body.material.emissiveIntensity = light * 0.5;
+    for (const { glow } of pads) glow.emissiveIntensity = light * 0.5;
     floor.material.color.lerpColors(day.floor, night.floor, light);
     bulb.material.color.lerpColors(day.bulb, night.bulb, light);
     marker.material.color.set(light > 0.5 ? '#eceef0' : '#1d2124');
@@ -193,7 +210,7 @@ export function startLevel(root) {
     const aspect = width / height;
     view.half = Math.max(stacked ? 9.9 : 8.7, (stacked ? 9.5 : 14.6) / aspect);
     view.u = stacked ? 5 : 14.6 - view.half * aspect;
-    view.v = stacked ? 10.3 - view.half : 0.7; // spare height goes below, under the thumbs
+    view.v = stacked ? 0.4 : 0.7;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(width, height, false);
     Object.assign(camera, { left: -view.half * aspect, right: view.half * aspect, top: view.half, bottom: -view.half });
@@ -213,7 +230,8 @@ export function startLevel(root) {
 
   /* Input */
   const keys = new Set();
-  const goal = { on: false, x: 0, z: 0, stuck: 0 };
+  const goal = { on: false, x: 0, z: 0, stuck: 0, to: null, path: [] };
+  let flight = null; // sideways speed while a launch pad has you
   let playing = false, visible = true;
   const MOVES = { KeyW: [0, 1], KeyS: [0, -1], KeyA: [-1, 0], KeyD: [1, 0] };
   const typing = (e) => e.target.closest?.('input, textarea, [contenteditable]') || e.ctrlKey || e.metaKey || e.altKey;
@@ -226,7 +244,7 @@ export function startLevel(root) {
     } else if (e.code === 'Space' && playing && !e.target.closest?.('a, button')) {
       // Space scrolls the page until someone starts walking.
       e.preventDefault();
-      if (!e.repeat) askJump();
+      if (!e.repeat) jump();
     } else if (e.code === 'KeyE' && playing && standing) {
       location.href = standing.href;
     } else if (e.code === 'Escape') {
@@ -234,46 +252,12 @@ export function startLevel(root) {
     }
   });
   addEventListener('keyup', (e) => keys.delete(e.code));
-  addEventListener('blur', letGo);
-  function letGo() { keys.clear(); dropStick(); }
+  addEventListener('blur', () => keys.clear());
   function jump(power = JUMP) {
-    if (!grounded && ledge <= 0) return;
-    vel.y = power; grounded = false; ledge = wantJump = 0;
+    if (!grounded) return;
+    vel.y = power; grounded = false;
     invalidate();
   }
-  // A press counts for a moment, so one just before landing still jumps.
-  function askJump() { wantJump = 0.14; invalidate(); }
-
-  // Touch: a stick for one thumb, Jump for the other.
-  const pad = root.querySelector('[data-stick]'), knob = pad.firstElementChild, jumpButton = root.querySelector('[data-jump]');
-  const stick = { id: null, x: 0, y: 0 };
-  function moveStick(e) {
-    if (e.pointerId !== stick.id) return;
-    const r = pad.getBoundingClientRect(), reach = r.width * 0.3;
-    let x = (e.clientX - r.left - r.width / 2) / reach, y = (e.clientY - r.top - r.height / 2) / reach;
-    const far = Math.max(1, Math.hypot(x, y));
-    x /= far; y /= far;
-    knob.style.transform = `translate(${(x * reach).toFixed(1)}px, ${(y * reach).toFixed(1)}px)`;
-    const still = Math.hypot(x, y) < 0.2;
-    stick.x = still ? 0 : x; stick.y = still ? 0 : -y;
-    invalidate();
-  }
-  function dropStick() {
-    Object.assign(stick, { id: null, x: 0, y: 0 });
-    knob.style.transform = '';
-  }
-  pad.addEventListener('pointerdown', (e) => {
-    if (stick.id !== null) return;
-    pad.setPointerCapture(e.pointerId);
-    stick.id = e.pointerId;
-    playing = true; goal.on = false; marker.visible = false;
-    moveStick(e);
-  });
-  pad.addEventListener('pointermove', moveStick);
-  for (const type of ['pointerup', 'pointercancel']) pad.addEventListener(type, (e) => { if (e.pointerId === stick.id) dropStick(); });
-  jumpButton.addEventListener('pointerdown', askJump);
-  jumpButton.addEventListener('click', (e) => { if (!e.detail) askJump(); }); // keyboard and screen readers
-  for (const el of [pad, jumpButton]) el.addEventListener('contextmenu', (e) => e.preventDefault());
   const ray = new THREE.Raycaster(), pointer = new THREE.Vector2();
   const aim = (e) => {
     const r = canvas.getBoundingClientRect();
@@ -284,9 +268,16 @@ export function startLevel(root) {
     aim(e);
     const hit = ray.intersectObjects(targets, false)[0];
     if (!hit) return;
-    Object.assign(goal, { on: true, x: hit.point.x, z: hit.point.z, stuck: 0 });
-    marker.position.copy(hit.point).y += 0.03;
-    marker.visible = hit.face.normal.y > 0.5;
+    const to = hit.point;
+    if (hit.face.normal.y < 0.5) {
+      // The side of a block means the top of it.
+      const { a, b } = hit.object.userData;
+      const inset = (v, i) => (b[i] - a[i] > 1 ? THREE.MathUtils.clamp(v, a[i] + 0.5, b[i] - 0.5) : (a[i] + b[i]) / 2);
+      to.set(inset(to.x, 0), b[1], inset(to.z, 2));
+    }
+    // The way there is worked out on the next step with both feet on the ground.
+    Object.assign(goal, { on: true, stuck: 0, to, path: [] });
+    marker.visible = false;
     playing = true;
     invalidate();
   });
@@ -304,6 +295,33 @@ export function startLevel(root) {
   /* Movement */
   const hits = (x, y, z) => solids.find(({ a, b }) =>
     x + HALF > a[0] && x - HALF < b[0] && z + HALF > a[2] && z - HALF < b[2] && y + HEIGHT > a[1] && y < b[1] - 1e-4);
+  const route = createRouter({ solids, pads: PADS, hits, half: HALF, step: STEP });
+  const inside = (x, z) => {
+    const p = { x, z };
+    return !keepInside(p, 0);
+  };
+  function nextPoint() {
+    const next = goal.path.shift();
+    if (!next) { goal.on = false; marker.visible = false; return; }
+    goal.x = next.x; goal.z = next.z; goal.stuck = 0;
+  }
+  function plan() {
+    goal.path = route(pos, goal.to, inside);
+    goal.to = null;
+    const end = goal.path.at(-1);
+    marker.position.set(end.x, end.y + 0.03, end.z);
+    marker.visible = !PADS.some((p) => p.from[0] === end.x && p.from[2] === end.z);
+    nextPoint();
+  }
+  function launch(pad) {
+    // High enough to clear the edge, and just fast enough to land on the spot.
+    const [x, y, z] = pad.to, top = Math.max(pos.y, y) + 1.3;
+    vel.y = Math.sqrt(2 * GRAVITY * (top - pos.y));
+    const time = vel.y / GRAVITY + Math.sqrt((2 * (top - y)) / GRAVITY);
+    flight = { x: (x - pos.x) / time, z: (z - pos.z) / time };
+    grounded = false; pad.kick = 1;
+    if (goal.on && !goal.to) nextPoint();
+  }
   function slide(dx, dz) {
     const x = pos.x + dx, z = pos.z + dz;
     const wall = hits(x, pos.y, z);
@@ -324,18 +342,25 @@ export function startLevel(root) {
   }
 
   function step(dt) {
-    ledge = grounded ? 0.1 : ledge - dt; // still time to jump just past an edge
-    if (wantJump > 0) { wantJump -= dt; jump(); }
-    let mx = stick.x, my = stick.y;
+    if (grounded && !flight) {
+      const pad = pads.find(({ from, r }) => Math.abs(pos.y - from[1]) < 0.05 && Math.hypot(pos.x - from[0], pos.z - from[2]) < r);
+      if (pad) launch(pad);
+      else if (goal.to) plan();
+    }
+    let mx = 0, my = 0;
     for (const k of keys) { mx += MOVES[k][0]; my += MOVES[k][1]; }
     let dx = (mx - my) * DIAG, dz = (-mx - my) * DIAG;
     if (goal.on) {
       dx = goal.x - pos.x; dz = goal.z - pos.z;
-      if (Math.hypot(dx, dz) < 0.12) { goal.on = false; marker.visible = false; dx = dz = 0; }
+      if (goal.to) dx = dz = 0;
+      else if (!flight && Math.hypot(dx, dz) < 0.12) { nextPoint(); dx = dz = 0; }
     }
     const length = Math.hypot(dx, dz);
-    if (length) {
-      const s = (SPEED * (goal.on ? 1 : Math.min(1, length)) * dt) / length;
+    if (flight) {
+      wantFacing = Math.atan2(flight.x, flight.z);
+      slide(flight.x * dt, 0); slide(0, flight.z * dt);
+    } else if (length) {
+      const s = (SPEED * dt) / length;
       wantFacing = Math.atan2(dx, dz);
       const movedX = slide(dx * s, 0), movedZ = slide(0, dz * s);
       if (goal.on && !(movedX && movedZ)) {
@@ -354,7 +379,7 @@ export function startLevel(root) {
       if (vel.y <= 0) {
         pos.y = under && y > 0 ? under.b[1] : Math.max(0, under ? under.b[1] : 0);
         if (!grounded && fall < -4) squash = reduced.matches ? 0 : 0.16;
-        grounded = true;
+        grounded = true; flight = null;
       }
       vel.y = 0;
     } else {
@@ -365,7 +390,7 @@ export function startLevel(root) {
     // Ball: push it from the side, bounce on it from above.
     const bx = ball.position.x - pos.x, bz = ball.position.z - pos.z, gap = Math.hypot(bx, bz);
     if (pos.y > BALL && pos.y < BALL * 2 + 0.05 && gap < BALL && fall < 0) {
-      pos.y = BALL * 2 + 0.06; grounded = true; jump(11.4); note();
+      pos.y = BALL * 2 + 0.06; grounded = true; flight = null; jump(11.4); note();
     } else if (gap < BALL + HALF && pos.y < BALL) {
       const nx = bx / (gap || 1), nz = bz / (gap || 1), push = (length ? SPEED : 1) * 1.25;
       ballVel.set(nx * push, nz * push);
@@ -444,6 +469,10 @@ export function startLevel(root) {
     let turn = ((wantFacing - facing + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
     facing += turn * Math.min(1, dt * 14);
     squash = Math.max(0, squash - dt * 0.9);
+    for (const pad of pads) {
+      pad.kick = Math.max(0, pad.kick - dt * 3);
+      pad.plate.position.y = 0.1 + pad.kick * 0.28;
+    }
     player.position.copy(pos);
     player.rotation.y = facing;
     player.scale.set(1 + squash * 0.5, 1 - squash, 1 + squash * 0.5);
@@ -457,12 +486,12 @@ export function startLevel(root) {
     renderer.render(scene, camera);
     root.classList.add('ready');
 
-    const busy = keys.size || stick.x || stick.y || wantJump > 0 || goal.on || !grounded || Math.abs(turn) > 0.01 || squash > 0 || ballVel.lengthSq() > 0 || light !== wantLight;
+    const busy = keys.size || goal.on || !grounded || Math.abs(turn) > 0.01 || squash > 0 || pads.some((p) => p.kick > 0) || ballVel.lengthSq() > 0 || light !== wantLight;
     frame = busy && visible ? requestAnimationFrame(tick) : 0;
   }
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (visible) invalidate(); else { letGo(); playing = false; }
+    if (visible) invalidate(); else { keys.clear(); playing = false; }
   }).observe(root);
   new ResizeObserver(resize).observe(canvas);
   resize();
