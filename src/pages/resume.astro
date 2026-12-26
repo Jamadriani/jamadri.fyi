@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.js';
+import { getProjects } from '../projects.js';
+const finished = (await getProjects()).filter(({ data }) => !data.placeholder);
+---
+<Base title="Resume" section="resume">
+  <div class="page resume">
+    <div class="resume-head">
+      <div>
+        <h1>{site.name}</h1>
+        <p>I make games and tools by directing AI coding agents</p>
+      </div>
+      <button class="button" type="button" id="print">Save as PDF</button>
+    </div>
+    <dl class="rows">
+      <dt>Contact</dt>
+      <dd>
+        <p>{site.email ? <a href={`mailto:${site.email}`}>{site.email}</a> : <span class="todo">Your email</span>}</p>
+        <p><a href="https://jamadri.fyi">jamadri.fyi</a></p>
+        <p><a href={site.github}>{site.github.replace('https://', '')}</a></p>
+      </dd>
+      <dt>Projects</dt>
+      <dd>
+        {finished.map(({ id, data }) => (
+          <div class="entry">
+            <h2><a href={`/work/${id}/`}>{data.title}</a><span>{data.year}</span></h2>
+            <p>{data.role}</p>
+            <p>{data.summary}</p>
+            {id === 't3dstudio' && (
+              <ul>
+                <li>Builds models with Blender or three.js, then exports FBX, GLB, OBJ, STL and USDZ</li>
+                <li>Sends finished models into Roblox Studio and guards against duplicate uploads</li>
+                <li>Open source under the MIT License, with an installer for Windows, macOS and Linux</li>
+              </ul>
+            )}
+          </div>
+        ))}
+      </dd>
+      <dt>Education</dt>
+      <dd>
+        <div class="entry">
+          <h2>University of Medicine, Tirana<span>2026 to now</span></h2>
+          <p>Physiotherapy</p>
+        </div>
+      </dd>
+      <dt>What I do</dt>
+      <dd><p>Ideas, direction and decisions, working with AI coding agents. I’m learning to code on the side</p></dd>
+      <dt>What the AI writes</dt>
+      <dd><p>Luau for Roblox Studio, TypeScript, React, three.js and Python for Blender</p></dd>
+      <dt>Languages</dt>
+      <dd><p>Albanian, English</p></dd>
+    </dl>
+  </div>
+</Base>
+<script>
+  document.querySelector('#print').addEventListener('click', () => print());
+</script>

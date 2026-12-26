@@ -1,0 +1,20 @@
+{
+  "name": "jamadri-fyi",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "astro build && gh-pages --dist dist --dotfiles --user \"Jamadri <262185455+Jamadriani@users.noreply.github.com>\""
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.0",
+    "astro": "^7.5.3",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "gh-pages": "^6.3.0"
+  }
+}

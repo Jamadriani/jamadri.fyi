@@ -1,0 +1,25 @@
+---
+import { site } from '../site.js';
+const { projects } = Astro.props;
+---
+<section class="level" aria-label="Introduction">
+  <h1>{site.headline}</h1>
+  <div class="stage">
+    <canvas aria-hidden="true"></canvas>
+    <div class="labels">
+      {projects.map(({ id, data }) => (
+        <a class="label" data-plot={id} href={`/work/${id}/`}>{data.title}<kbd>E</kbd></a>
+      ))}
+      <button class="label quiet" type="button" data-lights>Lights</button>
+      <p class="label note" data-ball>I study physiotherapy too</p>
+    </div>
+  </div>
+  <p class="hint">
+    <span class="for-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Walk</span><kbd class="long">Space</kbd><span>Jump</span></span>
+    <span class="for-touch">Tap the level to walk</span>
+  </p>
+</section>
+<script>
+  import { startLevel } from '../scripts/level.js';
+  startLevel(document.querySelector('.level'));
+</script>

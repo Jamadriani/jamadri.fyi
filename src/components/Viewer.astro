@@ -1,0 +1,17 @@
+---
+const { model, alt } = Astro.props;
+---
+<div class="viewer" data-model={model}>
+  <canvas tabindex="0" role="img" aria-label={`${alt}. Drag, or use the left and right arrow keys, to turn it`}></canvas>
+</div>
+<script>
+  // three.js for the model loads when it is about to be seen.
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      io.unobserve(entry.target);
+      import('../scripts/viewer.js').then(({ startViewer }) => startViewer(entry.target));
+    }
+  }, { rootMargin: '400px' });
+  document.querySelectorAll('.viewer').forEach((el) => io.observe(el));
+</script>
