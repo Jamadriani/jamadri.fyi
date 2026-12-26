@@ -13,10 +13,13 @@ const { projects } = Astro.props;
       <button class="label quiet" type="button" data-lights>Lights</button>
       <p class="label note" data-ball>I study physiotherapy too</p>
     </div>
+    <div class="touch">
+      <div class="stick" data-stick aria-hidden="true"><span></span></div>
+      <button class="jump" type="button" data-jump>Jump</button>
+    </div>
   </div>
   <p class="hint">
     <span class="for-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Walk</span><kbd class="long">Space</kbd><span>Jump</span></span>
-    <span class="for-touch">Tap the level to walk</span>
   </p>
 </section>
 <script>
