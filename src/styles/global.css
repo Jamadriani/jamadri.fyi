@@ -189,7 +189,7 @@ dt { opacity: 0.72; }
 .page { padding: 56px var(--gutter) 128px; }
 .page > h1 { font-size: clamp(40px, 5.4vw, 88px); line-height: 1; letter-spacing: -0.025em; max-width: 16em; }
 .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 48px 96px; margin-top: 80px; }
-.portrait { align-self: start; border-radius: 20px; background: #a6d3ec; }
+.portrait { align-self: start; border-radius: 20px; }
 .missing p { margin: 24px 0 32px; color: var(--second); }
 .resume { max-width: 1120px; }
 .resume-head { display: flex; align-items: end; justify-content: space-between; gap: 32px; }
