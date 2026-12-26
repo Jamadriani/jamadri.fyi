@@ -126,6 +126,30 @@ dt { opacity: 0.72; }
 .viewer canvas:active { cursor: grabbing; }
 .viewer.ready canvas { opacity: 1; }
 
+/* The project is put together while its section stays pinned */
+.made { align-items: start; padding-block: 0; }
+.made .words { padding: 64px 0; }
+.world .pin figure { flex: 1; min-height: 0; }
+.pin { display: flex; flex-direction: column; min-height: 680px; padding: 16px 0 32px; }
+.walk { display: none; position: relative; overflow: clip; height: 32px; margin-top: 24px; }
+.walk::before { content: ''; position: absolute; inset: auto 0 4px; height: 2px; background: #10181d; }
+.walk i { position: absolute; bottom: 0; left: 3px; width: 10px; height: 10px; border-radius: 50%; background: #10181d; }
+.walk i:nth-child(2) { left: calc((100% - 16px) / 3 + 3px); }
+.walk i:nth-child(3) { left: calc((100% - 16px) * 2 / 3 + 3px); }
+.walk b { position: absolute; bottom: 6px; left: 0; width: calc(100% - 16px); will-change: transform; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; list-style: none; }
+.steps li { padding-right: 24px; transition: opacity 300ms var(--ease); }
+.steps strong { display: block; font-size: 18px; line-height: 24px; font-weight: 500; }
+.steps span { display: block; margin-top: 4px; font-size: 15px; line-height: 20px; }
+.motion .build:not(.still) { height: 340svh; }
+.motion .build:not(.still) .pin { position: sticky; top: 64px; height: calc(100svh - 64px); min-height: 0; }
+.motion .build:not(.still) .walk { display: block; }
+.motion .build:not(.still) .steps li:not([data-now]) { opacity: 0.7; }
+.motion .build:not(.still) .steps li[data-now] strong { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 4px; text-underline-offset: 4px; }
+@media (min-width: 901px) and (min-height: 640px) {
+  .motion .made .words { position: sticky; top: 64px; min-height: calc(100svh - 64px); display: flex; flex-direction: column; justify-content: center; }
+}
+
 /* Unfinished work stays in greybox */
 .plots { display: grid; grid-template-columns: 7fr 5fr; background: var(--line); gap: 1px; }
 .plot { position: relative; min-height: 420px; padding: 40px var(--gutter); overflow: hidden; background: linear-gradient(var(--grid) 1px, transparent 1px) 0 -1px / 64px 64px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) -1px 0 / 64px 64px, var(--raised); }
@@ -221,6 +245,15 @@ dt { opacity: 0.72; }
   .world h3 { font-size: clamp(56px, 18vw, 112px); }
   .world .summary, .about-home p:first-child { font-size: 18px; line-height: 28px; }
   .world figure { min-height: 420px; }
+  .made { gap: 0; padding-block: 0; }
+  .made .words { padding: 48px 0 16px; }
+  .pin { min-height: 0; padding: 0 0 24px; }
+  .pin .viewer { margin-inline: calc(-1 * var(--gutter)); }
+  .walk { margin-top: 16px; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .motion .build:not(.still) .steps { gap: 0; }
+  .motion .build:not(.still) .steps li { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
+  .motion .build:not(.still) .steps li[data-now] { visibility: visible; opacity: 1; }
   .plots { grid-template-columns: minmax(0, 1fr); }
   .plot, .plot:first-child { min-height: 420px; grid-row: auto; }
   .plot img, .plot:first-child img { width: 78%; right: 0; bottom: 0; }

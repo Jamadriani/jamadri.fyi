@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { box, pawn, gear, flag, launchPad, gridMaterial, YELLOW } from './greybox.js';
 import { createRouter } from './route.js';
+import { followMouse } from './lean.js';
 import { currentTheme, toggleTheme } from './theme.js';
 
 const STEP = 0.4, GRAVITY = 24, JUMP = 8.1, SPEED = 5.4, HALF = 0.36, HEIGHT = 1.6, BALL = 0.85;
@@ -222,7 +223,12 @@ export function startLevel(root) {
   const forward = new THREE.Vector3(24, 21, 24).normalize();
   const up = new THREE.Vector3().crossVectors(forward, right).normalize();
   const eye = new THREE.Vector3();
+  const lean = followMouse(() => invalidate());
   function placeCamera() {
+    const turn = Math.PI / 4 + lean.x * 0.07;
+    forward.set(Math.sin(turn) * 33.94, 21 + lean.y * 1.6, Math.cos(turn) * 33.94).normalize();
+    right.set(Math.cos(turn), 0, -Math.sin(turn));
+    up.crossVectors(forward, right).normalize();
     eye.copy(forward).multiplyScalar(60).addScaledVector(right, view.u).addScaledVector(up, view.v);
     camera.position.copy(eye);
     camera.lookAt(eye.sub(forward));
@@ -482,11 +488,13 @@ export function startLevel(root) {
       light = THREE.MathUtils.clamp(light + Math.sign(wantLight - light) * dt * 3.2, 0, 1);
       applyLight();
     }
+    const leaning = lean.ease(dt);
+    if (leaning) placeCamera();
     updateLabels();
     renderer.render(scene, camera);
     root.classList.add('ready');
 
-    const busy = keys.size || goal.on || !grounded || Math.abs(turn) > 0.01 || squash > 0 || pads.some((p) => p.kick > 0) || ballVel.lengthSq() > 0 || light !== wantLight;
+    const busy = leaning || keys.size || goal.on || !grounded || Math.abs(turn) > 0.01 || squash > 0 || pads.some((p) => p.kick > 0) || ballVel.lengthSq() > 0 || light !== wantLight;
     frame = busy && visible ? requestAnimationFrame(tick) : 0;
   }
   new IntersectionObserver(([entry]) => {

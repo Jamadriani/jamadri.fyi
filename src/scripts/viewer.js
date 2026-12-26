@@ -1,14 +1,23 @@
-// A model you can turn by dragging it, or with the arrow keys.
+// A model you can turn by dragging it, or with the arrow keys. Inside a .build
+// section it is also put together as you scroll.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { followMouse } from './lean.js';
+import { createBuild } from './build.js';
+
+// Where the little figure stands on the line when each step begins.
+const STARTS = [0, 0.24, 0.68, 1];
 
 export function startViewer(root) {
   const canvas = root.querySelector('canvas');
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  } catch { return; }
+  } catch {
+    root.closest('.build')?.classList.add('still');
+    return;
+  }
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -31,13 +40,46 @@ export function startViewer(root) {
   const turntable = new THREE.Group();
   scene.add(turntable);
 
-  let angle = -1.15, spin = 0, frame = 0, drag = null;
-  const draw = () => { if (!frame) frame = requestAnimationFrame(render); };
-  function render() {
+  let angle = -1.15, spin = 0, frame = 0, drag = null, last = 0, distance = 6;
+  let seen = true;
+  const draw = () => { if (!frame && seen) { last = performance.now(); frame = requestAnimationFrame(render); } };
+
+  // Scrolling sets where the build should be, and the build eases after it.
+  const track = root.closest('.build'), pin = track?.querySelector('.pin');
+  const steps = track ? [...track.querySelectorAll('.steps li')] : [], figure = track?.querySelector('.walk b');
+  let update = null, near = null, at = 1;
+  function scrolled() {
+    const top = track.getBoundingClientRect().top, bar = 64, travel = track.offsetHeight - pin.offsetHeight;
+    if (travel < 10) return [1, 1];
+    return [(innerHeight - top) / (innerHeight - bar), (bar - top) / travel].map((v) => THREE.MathUtils.clamp(v, 0, 1));
+  }
+  function follow(dt) {
+    const [toNear, toAt] = scrolled(), ease = near === null ? 1 : 1 - Math.exp(-dt * 7);
+    near = near === null ? toNear : near + (toNear - near) * ease;
+    at += (toAt - at) * ease;
+    const moving = Math.abs(toNear - near) + Math.abs(toAt - at) > 0.0004;
+    if (!moving) { near = toNear; at = toAt; }
+    update(near, at);
+    const now = at < STARTS[1] ? 0 : at < STARTS[2] ? 1 : 2;
+    steps.forEach((el, i) => el.toggleAttribute('data-now', i === now));
+    const along = (now + (at - STARTS[now]) / (STARTS[now + 1] - STARTS[now])) / 3;
+    figure.style.transform = `translateX(${(along * 100).toFixed(2)}%)`;
+    return moving;
+  }
+  const lean = followMouse(draw);
+
+  function render(time) {
     frame = 0;
-    if (!drag && Math.abs(spin) > 0.0005) { angle += spin; spin *= 0.94; draw(); }
-    turntable.rotation.y = angle;
+    const dt = THREE.MathUtils.clamp((time - last) / 1000, 0, 0.05);
+    let more = lean.ease(dt);
+    if (update && follow(dt)) more = true;
+    if (!drag && Math.abs(spin) > 0.0005) { angle += spin; spin *= 0.94; more = true; }
+    turntable.rotation.y = angle - (update ? (1 - at) * 2.6 : 0);
+    const turn = lean.x * 0.16;
+    camera.position.set(Math.sin(turn) * distance, 1.0 + distance * (0.26 + lean.y * 0.05), Math.cos(turn) * distance);
+    camera.lookAt(0, update ? 1.08 : 0.98, 0);
     renderer.render(scene, camera);
+    if (more && seen) { last = time; frame = requestAnimationFrame(render); }
   }
   function resize() {
     const { width, height } = canvas.getBoundingClientRect();
@@ -45,9 +87,7 @@ export function startViewer(root) {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    const distance = 6.1 * Math.max(1, 0.86 / camera.aspect);
-    camera.position.set(0, 1.0 + distance * 0.26, distance);
-    camera.lookAt(0, 0.98, 0);
+    distance = (track ? 6.9 : 6.1) * Math.max(1, 0.86 / camera.aspect);
     camera.updateProjectionMatrix();
     draw();
   }
@@ -58,7 +98,12 @@ export function startViewer(root) {
     model.position.set(-centre.x * scale, -box.min.y * scale, -centre.z * scale);
     model.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
     turntable.add(model);
+    if (track) {
+      update = createBuild(model, scale);
+      addEventListener('scroll', draw, { passive: true });
+    }
     new ResizeObserver(resize).observe(canvas);
+    new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; draw(); }).observe(canvas);
     resize();
     root.classList.add('ready');
   });

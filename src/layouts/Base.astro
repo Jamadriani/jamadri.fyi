@@ -27,6 +27,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         const saved = localStorage.getItem('theme');
         document.documentElement.dataset.theme = saved ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       } catch {}
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
     </script>
   </head>
   <body>

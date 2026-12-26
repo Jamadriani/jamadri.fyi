@@ -14,7 +14,7 @@ const open = projects.filter(({ data }) => data.placeholder);
   <div id="work">
     <h2 class="sr">Work</h2>
     {finished.map(({ id, data }) => (
-      <article class="world" style={`--world:${data.color}`}>
+      <article class:list={['world', { made: id === 't3dstudio' }]} style={`--world:${data.color}`}>
         <div class="words">
           <h3>{data.title}</h3>
           <p class="summary">{data.summary}</p>
@@ -25,10 +25,20 @@ const open = projects.filter(({ data }) => data.placeholder);
           <p class="actions"><a class="button" href={`/work/${id}/`}>How it was made</a>{data.links.map((l) => <a class="link" href={l.href}>{l.label}</a>)}</p>
         </div>
         {id === 't3dstudio' && (
-          <figure>
-            <Viewer model="/models/moka-pot.glb" alt="A moka pot built with T3dstudio" />
-            <figcaption>A moka pot built with T3dstudio. Drag to turn it</figcaption>
-          </figure>
+          <div class="build">
+            <div class="pin">
+              <figure>
+                <Viewer model="/models/moka-pot.glb" alt="A moka pot built with T3dstudio" />
+                <figcaption>A moka pot built with T3dstudio. Drag to turn it</figcaption>
+              </figure>
+              <div class="walk" aria-hidden="true"><i></i><i></i><i></i><b><svg width="16" height="26" viewBox="0 0 16 26"><rect width="16" height="26" rx="8" fill="#ffd60a" /><rect x="5" y="6" width="9" height="5" rx="2.5" fill="#1d2124" /></svg></b></div>
+              <ol class="steps">
+                <li><strong>Describe an object</strong> <span>In words, with pictures if you have them</span></li>
+                <li><strong>Your agent builds it</strong> <span>It writes a script, then checks its own renders</span></li>
+                <li><strong>Change any part</strong> <span>Click it and say what should be different</span></li>
+              </ol>
+            </div>
+          </div>
         )}
       </article>
     ))}
