@@ -11,14 +11,14 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Where each project stands: [x, z] range, height of the ground there, label position.
 const PLOTS = {
-  t3dstudio: { x: [5, 9.5], z: [-1, 3.5], y: 1, label: [7.25, 4.75, 1.25] },
+  t3d: { x: [5, 9.5], z: [-1, 3.5], y: 1, label: [7.25, 4.75, 1.25] },
   'untitled-game': { x: [7, 11], z: [-6.5, -2.8], y: 2.4, label: [9.4, 5.5, -4.8] },
   'untitled-tool': { x: [0.5, 4.5], z: [-7, -3], y: 3.3, label: [2.3, 6.4, -5.2] },
   'untitled-jam': { x: [4, 8], z: [-11.5, -8.2], y: 5, label: [6, 8.4, -10] },
 };
 // Launch pads: where they lie, and where they throw you.
 const PADS = [
-  { from: [2.2, 0.5, 3.3], to: [5.7, 1, 0.6], r: 0.5 },     // start to T3dstudio
+  { from: [2.2, 0.5, 3.3], to: [5.7, 1, 0.6], r: 0.5 },     // start to T3D
   { from: [5.2, 2.4, -5], to: [3.6, 3.3, -4.6], r: 0.5 },   // over the end of the bridge
   { from: [3.4, 3.3, -6.2], to: [5.2, 5, -8.7], r: 0.5 },       // up to the flag
 ];
@@ -74,7 +74,7 @@ export function startLevel(root) {
 
   add([0, 0, 2.5], [3, 0.5, 5.5], 'light');                    // start
   add([3.5, 0, 1.4], [4.6, 0.5, 2.6], 'dark');
-  add([5, 0, -1], [9.5, 1, 3.5], 'blue');                      // T3dstudio
+  add([5, 0, -1], [9.5, 1, 3.5], 'blue');                      // T3D
   for (let i = 0; i < 4; i++) add([7.4, 0, -1.45 - i * 0.45], [9.2, 1.35 + i * 0.35, -1 - i * 0.45], 'dark');
   add([7, 0, -6.5], [11, 2.4, -2.8], 'mid');                   // game
   add([4.5, 2.1, -5.6], [7, 2.4, -4.4], 'black');

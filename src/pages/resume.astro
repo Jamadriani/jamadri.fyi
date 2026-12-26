@@ -27,7 +27,7 @@ const finished = (await getProjects()).filter(({ data }) => !data.placeholder);
             <h2><a href={`/work/${id}/`}>{data.title}</a><span>{data.year}</span></h2>
             <p>{data.role}</p>
             <p>{data.summary}</p>
-            {id === 't3dstudio' && (
+            {id === 't3d' && (
               <ul>
                 <li>Builds models with Blender or three.js, then exports FBX, GLB, OBJ, STL and USDZ</li>
                 <li>Sends finished models into Roblox Studio and guards against duplicate uploads</li>

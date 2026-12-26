@@ -1,5 +1,5 @@
 // The moka pot, made while you scroll: an outline, then grey parts, then color.
-// The last step lifts the lid out, the way a part is picked in T3dstudio.
+// The last step lifts the lid out, the way a part is picked in T3D.
 import * as THREE from 'three';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';

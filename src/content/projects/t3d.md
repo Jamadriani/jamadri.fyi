@@ -1,5 +1,5 @@
 ---
-title: T3dstudio
+title: T3D
 kind: Tool
 order: 1
 year: '2026'
@@ -8,14 +8,14 @@ summary: A 3D model studio inside T3 Code. Describe an object, your coding agent
 color: '#a6d3ec'
 links:
   - label: Website
-    href: https://jamadriani.github.io/T3dstudio/
+    href: https://jamadriani.github.io/T3D/
   - label: Code
-    href: https://github.com/Jamadriani/T3dstudio
+    href: https://github.com/Jamadriani/T3D
 ---
 
 ## What it is
 
-T3 Code is a desktop app for working with coding agents. T3dstudio adds a 3D workbench to it. You describe an object, the agent writes a script that builds it in Blender, and the result lands on a turntable. Click one part, say what should change, and you get a new version to compare with the old one.
+T3 Code is a desktop app for working with coding agents. T3D adds a 3D workbench to it. You describe an object, the agent writes a script that builds it in Blender, and the result lands on a turntable. Click one part, say what should change, and you get a new version to compare with the old one.
 
 AI coding agents wrote the code and I directed them. The tool works the same way: you describe, an agent builds. It is open source and installs with one command.
 
@@ -48,4 +48,4 @@ Uploading to Roblox is permanent. If a report says an upload worked but gives no
 
 ## Credits
 
-The idea, and parts of the code that talks to T3 Code, come from [t3-3d-studio](https://github.com/MateuszJuszczyk/t3-3d-studio) by Mateusz Juszczyk. T3dstudio is a community project and is not affiliated with T3 Tools, Inc.
+The idea, and parts of the code that talks to T3 Code, come from [t3-3d-studio](https://github.com/MateuszJuszczyk/t3-3d-studio) by Mateusz Juszczyk. T3D is a community project and is not affiliated with T3 Tools, Inc.

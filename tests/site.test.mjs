@@ -93,7 +93,7 @@ test('phone: a tap launches the character onto the project, and Lights changes t
   await page.waitForSelector('.level.ready');
   const level = await page.locator('.level canvas').boundingBox();
   await page.touchscreen.tap(level.x + level.width * 0.36, level.y + level.height * 0.66);
-  await page.waitForSelector('[data-plot=t3dstudio].on', { timeout: 20000 });
+  await page.waitForSelector('[data-plot=t3d].on', { timeout: 20000 });
   await page.locator('[data-lights]').tap();
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
   assert.deepEqual(problems, []);
