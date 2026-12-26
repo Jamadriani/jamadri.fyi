@@ -100,8 +100,8 @@ test('phone: a tap launches the character onto the project, and Lights changes t
   await done();
 });
 
-test('scrolling builds the moka pot step by step', async () => {
-  const { page, problems, done } = await visit('/', S21);
+for (const reducedMotion of ['no-preference', 'reduce']) test(`scrolling builds the moka pot step by step, animations: ${reducedMotion}`, async () => {
+  const { page, problems, done } = await visit('/', { ...S21, reducedMotion });
   await page.evaluate(() => document.querySelector('.build').scrollIntoView({ behavior: 'instant' }));
   await page.waitForSelector('.build .viewer.ready', { timeout: 20000 });
   for (const [i, at] of [0.1, 0.45, 0.85].entries()) {

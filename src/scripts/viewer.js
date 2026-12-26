@@ -47,6 +47,7 @@ export function startViewer(root) {
   // Scrolling sets where the build should be, and the build eases after it.
   const track = root.closest('.build'), pin = track?.querySelector('.pin');
   const steps = track ? [...track.querySelectorAll('.steps li')] : [], figure = track?.querySelector('.walk b');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let update = null, near = null, at = 1;
   function scrolled() {
     const top = track.getBoundingClientRect().top, bar = 64, travel = track.offsetHeight - pin.offsetHeight;
@@ -59,7 +60,7 @@ export function startViewer(root) {
     at += (toAt - at) * ease;
     const moving = Math.abs(toNear - near) + Math.abs(toAt - at) > 0.0004;
     if (!moving) { near = toNear; at = toAt; }
-    update(near, at);
+    update(near, at, calm.matches);
     const now = at < STARTS[1] ? 0 : at < STARTS[2] ? 1 : 2;
     steps.forEach((el, i) => el.toggleAttribute('data-now', i === now));
     const along = (now + (at - STARTS[now]) / (STARTS[now + 1] - STARTS[now])) / 3;
@@ -74,7 +75,7 @@ export function startViewer(root) {
     let more = lean.ease(dt);
     if (update && follow(dt)) more = true;
     if (!drag && Math.abs(spin) > 0.0005) { angle += spin; spin *= 0.94; more = true; }
-    turntable.rotation.y = angle - (update ? (1 - at) * 2.6 : 0);
+    turntable.rotation.y = angle - (update && !calm.matches ? (1 - at) * 2.6 : 0);
     const turn = lean.x * 0.16;
     camera.position.set(Math.sin(turn) * distance, 1.0 + distance * (0.26 + lean.y * 0.05), Math.cos(turn) * distance);
     camera.lookAt(0, update ? 1.08 : 0.98, 0);

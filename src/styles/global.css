@@ -141,13 +141,13 @@ dt { opacity: 0.72; }
 .steps li { padding-right: 24px; transition: opacity 300ms var(--ease); }
 .steps strong { display: block; font-size: 18px; line-height: 24px; font-weight: 500; }
 .steps span { display: block; margin-top: 4px; font-size: 15px; line-height: 20px; }
-.motion .build:not(.still) { height: 340svh; }
-.motion .build:not(.still) .pin { position: sticky; top: 64px; height: calc(100svh - 64px); min-height: 0; }
-.motion .build:not(.still) .walk { display: block; }
-.motion .build:not(.still) .steps li:not([data-now]) { opacity: 0.7; }
-.motion .build:not(.still) .steps li[data-now] strong { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 4px; text-underline-offset: 4px; }
+.js .build:not(.still) { height: 340svh; }
+.js .build:not(.still) .pin { position: sticky; top: 64px; height: calc(100svh - 64px); min-height: 0; }
+.js .build:not(.still) .walk { display: block; }
+.js .build:not(.still) .steps li:not([data-now]) { opacity: 0.7; }
+.js .build:not(.still) .steps li[data-now] strong { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 4px; text-underline-offset: 4px; }
 @media (min-width: 901px) and (min-height: 640px) {
-  .motion .made .words { position: sticky; top: 64px; min-height: calc(100svh - 64px); display: flex; flex-direction: column; justify-content: center; }
+  .js .made .words { position: sticky; top: 64px; min-height: calc(100svh - 64px); display: flex; flex-direction: column; justify-content: center; }
 }
 
 /* Unfinished work stays in greybox */
@@ -251,9 +251,9 @@ dt { opacity: 0.72; }
   .pin .viewer { margin-inline: calc(-1 * var(--gutter)); }
   .walk { margin-top: 16px; }
   .steps { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .motion .build:not(.still) .steps { gap: 0; }
-  .motion .build:not(.still) .steps li { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
-  .motion .build:not(.still) .steps li[data-now] { visibility: visible; opacity: 1; }
+  .js .build:not(.still) .steps { gap: 0; }
+  .js .build:not(.still) .steps li { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
+  .js .build:not(.still) .steps li[data-now] { visibility: visible; opacity: 1; }
   .plots { grid-template-columns: minmax(0, 1fr); }
   .plot, .plot:first-child { min-height: 420px; grid-row: auto; }
   .plot img, .plot:first-child img { width: 78%; right: 0; bottom: 0; }

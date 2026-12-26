@@ -59,7 +59,8 @@ export function createBuild(model, scale) {
   });
 
   // near: how far the section has come into view. at: how far it has been scrolled through.
-  return function update(near, at) {
+  // calm: for people who turned animations off. Parts appear in place instead of moving.
+  return function update(near, at, calm) {
     const trace = near * 0.5 + part(at, 0, 0.2) * 0.5, solid = part(at, 0.24, 0.5);
     paint.value = -0.1 + part(at, 0.52, 0.66) * 3.2;
     ink.opacity = 1 - part(at, 0.52, 0.64);
@@ -68,11 +69,11 @@ export function createBuild(model, scale) {
     for (const { mesh, lines, picked, rest, centre, i } of parts) {
       lines.geometry.instanceCount = Math.round(lines.userData.count * part(trace, i * 0.5, i * 0.5 + 0.5));
       lines.visible = ink.opacity > 0 && lines.geometry.instanceCount > 0;
-      const grown = part(solid, i * 0.6, i * 0.6 + 0.4), size = 1 - (1 - grown) ** 3;
+      const grown = part(solid, i * 0.6, i * 0.6 + 0.4), size = calm ? Number(grown > 0) : 1 - (1 - grown) ** 3;
       mesh.visible = size > 0.001;
       mesh.scale.setScalar(Math.max(size, 0.001));
       mesh.position.copy(rest).addScaledVector(centre, 1 - size);
-      if (picked) mesh.position.y += (pick * 0.26) / scale;
+      if (picked && !calm) mesh.position.y += (pick * 0.26) / scale;
     }
   };
 }

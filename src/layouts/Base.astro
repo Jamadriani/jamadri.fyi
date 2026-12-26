@@ -40,7 +40,7 @@ const facts = { '@context': 'https://schema.org', '@graph': [person, { '@type': 
         const saved = localStorage.getItem('theme');
         document.documentElement.dataset.theme = saved ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       } catch {}
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+      document.documentElement.classList.add('js');
     </script>
   </head>
   <body>
