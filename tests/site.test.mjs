@@ -93,24 +93,35 @@ test('phone: a tap launches the character onto the project, and Lights changes t
   await page.waitForSelector('.level.ready');
   const level = await page.locator('.level canvas').boundingBox();
   await page.touchscreen.tap(level.x + level.width * 0.36, level.y + level.height * 0.66);
-  await page.waitForSelector('[data-plot=t3d].on', { timeout: 20000 });
+  await page.waitForSelector('[data-plot=glassbar].on', { timeout: 20000 });
   await page.locator('[data-lights]').tap();
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
   assert.deepEqual(problems, []);
   await done();
 });
 
-for (const reducedMotion of ['no-preference', 'reduce']) test(`scrolling builds the moka pot step by step, animations: ${reducedMotion}`, async () => {
+for (const reducedMotion of ['no-preference', 'reduce']) test(`scrolling plays the GlassBar demo step by step, animations: ${reducedMotion}`, async () => {
   const { page, problems, done } = await visit('/', { ...S21, reducedMotion });
   await page.evaluate(() => document.querySelector('.build').scrollIntoView({ behavior: 'instant' }));
-  await page.waitForSelector('.build .viewer.ready', { timeout: 20000 });
-  for (const [i, at] of [0.1, 0.45, 0.85].entries()) {
+  for (const [i, at] of [0.15, 0.58, 0.95].entries()) {
     await page.evaluate((at) => {
       const track = document.querySelector('.build'), pin = track.querySelector('.pin');
       scrollTo({ top: track.getBoundingClientRect().top + scrollY - 64 + at * (track.offsetHeight - pin.offsetHeight), behavior: 'instant' });
     }, at);
     await page.waitForSelector(`.steps li:nth-child(${i + 1})[data-now]`, { timeout: 15000 });
+    // The window is maximized and the bar frosted only in the middle step.
+    await page.waitForFunction((on) => ['--open', '--glass'].every((name) => Math.abs(document.querySelector('.desk').style.getPropertyValue(name) - on) < 0.05), i === 1 ? 1 : 0, { timeout: 15000 });
   }
+  assert.deepEqual(problems, []);
+  await done();
+});
+
+test('project page: picking a look changes the taskbar', async () => {
+  const { page, problems, done } = await visit('/work/glassbar/', { ...S21, reducedMotion: 'reduce' });
+  const bar = () => page.evaluate(() => ['.native', '.glass'].map((s) => { const c = getComputedStyle(document.querySelector(s)); return c.opacity + c.backgroundColor + c.backdropFilter; }).join());
+  const seen = new Set([await bar()]);
+  for (const look of ['Blur', 'Acrylic', 'Opaque', 'Windows']) { await page.getByText(look, { exact: true }).tap(); seen.add(await bar()); }
+  assert.equal(seen.size, 5);
   assert.deepEqual(problems, []);
   await done();
 });
@@ -122,7 +133,6 @@ test('without 3D graphics the page still reads', async () => {
   await page.goto(home);
   assert.ok(await page.locator('h1').isVisible());
   await page.waitForSelector('.level.no-webgl');
-  await page.locator('.build').scrollIntoViewIfNeeded();
-  await page.waitForSelector('.build.still', { timeout: 10000 });
+  assert.ok(await page.locator('.desk').isVisible());
   await context.close();
 });

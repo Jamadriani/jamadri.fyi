@@ -27,11 +27,11 @@ const finished = (await getProjects()).filter(({ data }) => !data.placeholder);
             <h2><a href={`/work/${id}/`}>{data.title}</a><span>{data.year}</span></h2>
             <p>{data.role}</p>
             <p>{data.summary}</p>
-            {id === 't3d' && (
+            {id === 'glassbar' && (
               <ul>
-                <li>Builds models with Blender or three.js, then exports FBX, GLB, OBJ, STL and USDZ</li>
-                <li>Sends finished models into Roblox Studio and guards against duplicate uploads</li>
-                <li>Open source under the MIT License, with an installer for Windows, macOS and Linux</li>
+                <li>Five looks from clear to solid, with rules for each screen and each app</li>
+                <li>Runs near the clock without an installer, admin access or an internet connection</li>
+                <li>Written in Rust by AI agents, open source under the MIT License</li>
               </ul>
             )}
           </div>
@@ -47,7 +47,7 @@ const finished = (await getProjects()).filter(({ data }) => !data.placeholder);
       <dt>What I do</dt>
       <dd><p>Ideas, direction and decisions, working with AI coding agents. I’m learning to code on the side</p></dd>
       <dt>What the AI writes</dt>
-      <dd><p>Luau for Roblox Studio, TypeScript, React, three.js and Python for Blender</p></dd>
+      <dd><p>Luau for Roblox Studio, Rust, TypeScript, React, three.js and Python for Blender</p></dd>
       <dt>Languages</dt>
       <dd><p>Albanian, English</p></dd>
     </dl>

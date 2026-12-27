@@ -8,7 +8,7 @@ export const COLORS = {
   mid: ['#c5ccd1', '#e4e9ec'],
   dark: ['#8f999f', '#b4bdc3'],
   black: ['#3b4146', '#5d656b'],
-  blue: ['#8ec6e8', '#b8def3'],
+  blue: ['#83c1f5', '#b1dafb'],
 };
 export const YELLOW = '#ffd60a';
 
@@ -94,6 +94,49 @@ export function launchPad() {
   plate.receiveShadow = true;
   group.add(base, plate);
   return { group, plate, glow: top };
+}
+
+// GlassBar on a monitor. The bar is clear until show(true) maximizes a window.
+export function monitor(changed) {
+  const W = 768, H = 480, BAR = 46;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const g = canvas.getContext('2d');
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  const sea = new Image();
+  let open = false;
+  function draw() {
+    g.fillStyle = '#0a78e0';
+    g.fillRect(0, 0, W, H);
+    if (sea.complete && sea.naturalWidth) g.drawImage(sea, 0, 0, W, H);
+    if (open) {
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H - BAR);
+      g.fillStyle = '#e3e8ec'; g.fillRect(0, 0, W, 40);
+      g.fillStyle = '#8b969d';
+      [250, 190, 230, 290, 200].forEach((w, i) => g.fillRect(36, 84 + i * 44, w, 16));
+      g.fillStyle = 'rgb(19 42 80 / 0.8)'; g.fillRect(0, H - BAR, W, BAR);
+    }
+    g.fillStyle = '#ffffff';
+    for (const [x, y] of [[20, 12], [33, 12], [20, 25], [33, 25]]) g.fillRect(x, H - BAR + y, 11, 11);
+    g.fillRect(W - 92, H - BAR + 13, 72, 7); g.fillRect(W - 86, H - BAR + 26, 60, 7);
+    g.fillStyle = '#ffdb70'; g.fillRect(70, H - BAR + 11, 28, 24);
+    g.fillStyle = '#56bcff'; g.fillRect(118, H - BAR + 11, 28, 24);
+    map.needsUpdate = true;
+  }
+  draw();
+  sea.onload = () => { draw(); changed(); };
+  sea.src = '/images/coast-small.webp';
+  const group = new THREE.Group();
+  group.add(part(new THREE.BoxGeometry(1.1, 0.08, 0.7), '#3b4146', 0, 0.04, 0));
+  group.add(part(new THREE.BoxGeometry(0.24, 0.7, 0.12), '#3b4146', 0, 0.4, -0.08));
+  group.add(part(new THREE.BoxGeometry(2.96, 1.92, 0.16), '#2a2f33', 0, 1.56, 0));
+  const glow = new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0 });
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.75), glow);
+  face.position.set(0, 1.56, 0.085);
+  group.add(face);
+  return { group, glow, show(on) { if (on !== open) { open = on; draw(); changed(); } } };
 }
 
 // Stand-ins for the projects that are not finished yet.

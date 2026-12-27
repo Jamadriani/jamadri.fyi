@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import Viewer from '../../components/Viewer.astro';
+import Desktop from '../../components/Desktop.astro';
 import { getProjects } from '../../projects.js';
 
 export async function getStaticPaths() {
@@ -18,6 +18,7 @@ const { Content } = await render(project);
 const groups = [['Finished', false], ['In greybox', true]]
   .map(([name, placeholder]) => ({ name, items: projects.filter((p) => p.data.placeholder === placeholder) }))
   .filter(({ items }) => items.length);
+const looks = ['Clear', 'Blur', 'Acrylic', 'Opaque', 'Windows'];
 const cls = data.placeholder ? 'todo' : undefined;
 ---
 <Base title={data.title} description={data.placeholder ? undefined : data.summary} section="work" about={data.placeholder ? null : { '@type': 'CreativeWork', name: data.title, description: data.summary, dateCreated: data.year, sameAs: data.links.map((l) => l.href) }}>
@@ -37,10 +38,15 @@ const cls = data.placeholder ? 'todo' : undefined;
     </aside>
     <article>
       <div class:list={['banner', { grey: data.placeholder }]} style={data.color ? `--world:${data.color}` : undefined}>
-        {data.image
-          ? <img src={data.image} width="1000" height="900" alt={data.imageAlt} />
-          : <Viewer model="/models/moka-pot.glb" alt="A moka pot built with T3D" />}
+        {data.image && <img src={data.image} width="1000" height="900" alt={data.imageAlt} />}
+        {project.id === 'glassbar' && <Desktop eager />}
       </div>
+      {project.id === 'glassbar' && (
+        <fieldset class="looks">
+          <legend>Try a look</legend>
+          {looks.map((look, i) => <label><input type="radio" name="look" value={look.toLowerCase()} checked={i === 0} />{look}</label>)}
+        </fieldset>
+      )}
       <header>
         <div>
           <h1>{data.title}</h1>

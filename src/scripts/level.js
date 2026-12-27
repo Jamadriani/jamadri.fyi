@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { box, pawn, gear, flag, launchPad, gridMaterial, YELLOW } from './greybox.js';
+import { box, monitor, pawn, gear, flag, launchPad, gridMaterial, YELLOW } from './greybox.js';
 import { createRouter } from './route.js';
 import { followMouse } from './lean.js';
 import { currentTheme, toggleTheme } from './theme.js';
@@ -11,14 +10,14 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Where each project stands: [x, z] range, height of the ground there, label position.
 const PLOTS = {
-  t3d: { x: [5, 9.5], z: [-1, 3.5], y: 1, label: [7.25, 4.75, 1.25] },
+  glassbar: { x: [5, 9.5], z: [-1, 3.5], y: 1, label: [7.25, 4.35, 1.25] },
   'untitled-game': { x: [7, 11], z: [-6.5, -2.8], y: 2.4, label: [9.4, 5.5, -4.8] },
   'untitled-tool': { x: [0.5, 4.5], z: [-7, -3], y: 3.3, label: [2.3, 6.4, -5.2] },
   'untitled-jam': { x: [4, 8], z: [-11.5, -8.2], y: 5, label: [6, 8.4, -10] },
 };
 // Launch pads: where they lie, and where they throw you.
 const PADS = [
-  { from: [2.2, 0.5, 3.3], to: [5.7, 1, 0.6], r: 0.5 },     // start to T3D
+  { from: [2.2, 0.5, 3.3], to: [5.7, 1, 0.6], r: 0.5 },     // start to GlassBar
   { from: [5.2, 2.4, -5], to: [3.6, 3.3, -4.6], r: 0.5 },   // over the end of the bridge
   { from: [3.4, 3.3, -6.2], to: [5.2, 5, -8.7], r: 0.5 },       // up to the flag
 ];
@@ -74,7 +73,7 @@ export function startLevel(root) {
 
   add([0, 0, 2.5], [3, 0.5, 5.5], 'light');                    // start
   add([3.5, 0, 1.4], [4.6, 0.5, 2.6], 'dark');
-  add([5, 0, -1], [9.5, 1, 3.5], 'blue');                      // T3D
+  add([5, 0, -1], [9.5, 1, 3.5], 'blue');                      // GlassBar
   for (let i = 0; i < 4; i++) add([7.4, 0, -1.45 - i * 0.45], [9.2, 1.35 + i * 0.35, -1 - i * 0.45], 'dark');
   add([7, 0, -6.5], [11, 2.4, -2.8], 'mid');                   // game
   add([4.5, 2.1, -5.6], [7, 2.4, -4.4], 'black');
@@ -97,24 +96,13 @@ export function startLevel(root) {
   if (root.querySelector('[data-plot="untitled-game"]')) place(pawn(), 9.4, 2.4, -4.8);
   if (root.querySelector('[data-plot="untitled-tool"]')) place(gear(), 2.3, 3.3, -5.2);
   place(flag(), 6, 5, -10); // always there, so the climb has a finish
-  const potStand = new THREE.Group();
-  place(potStand, 7.25, 1, 1.25, 1);
-  new GLTFLoader().load('/models/moka-pot.glb', ({ scene: pot }) => {
-    const bounds = new THREE.Box3().setFromObject(pot);
-    const size = bounds.getSize(new THREE.Vector3()), centre = bounds.getCenter(new THREE.Vector3());
-    const scale = 2.9 / size.y;
-    pot.scale.multiplyScalar(scale);
-    pot.position.set(-centre.x * scale, -bounds.min.y * scale, -centre.z * scale);
-    pot.traverse((o) => {
-      if (!o.isMesh) return;
-      o.castShadow = o.receiveShadow = true;
-      // The rest of the level is matte, and metal would need a room to reflect.
-      o.material = new THREE.MeshLambertMaterial({ color: o.material.color, map: o.material.map, vertexColors: o.material.vertexColors });
-    });
-    potStand.rotation.y = -0.5;
-    potStand.add(pot);
-    invalidate();
-  });
+  // It faces the camera, so it stands across the grid and needs three blocks to walk around.
+  const screen = monitor(() => invalidate());
+  screen.group.rotation.y = Math.PI / 4 - 0.12;
+  add([6.45, 1, 0.45], [8.05, 1.25, 2.05], 'light');
+  screen.group.position.set(7.25, 1.25, 1.25);
+  scene.add(screen.group);
+  for (const d of [-0.75, 0, 0.75]) block([7.25 + d - 0.4, 1, 1.25 - d - 0.4], [7.25 + d + 0.4, 3.9, 1.25 - d + 0.4]);
 
   // Lamp and the floor switch that turns it on.
   const metal = new THREE.MeshLambertMaterial({ color: '#4a5157' });
@@ -190,6 +178,7 @@ export function startLevel(root) {
     scene.fog.color.copy(scene.background);
     body.material.emissiveIntensity = light * 0.5;
     for (const { glow } of pads) glow.emissiveIntensity = light * 0.5;
+    screen.glow.emissiveIntensity = light * 0.75;
     floor.material.color.lerpColors(day.floor, night.floor, light);
     bulb.material.color.lerpColors(day.bulb, night.bulb, light);
     marker.material.color.set(light > 0.5 ? '#eceef0' : '#1d2124');
@@ -450,6 +439,8 @@ export function startLevel(root) {
       standing?.el.classList.remove('on');
       now?.el.classList.add('on');
       standing = now;
+      // Step up to it and the window on the screen is maximized.
+      screen.show(now?.el.dataset.plot === 'glassbar');
     }
     for (const { el, plot } of labels) pin(el, ...plot.label);
     if (lights) pin(lights, SWITCH.x - 1, 0.3, SWITCH.z - 1);

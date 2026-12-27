@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   site: 'https://jamadri.fyi',
-  // T3D used to be called T3dstudio. Old links still arrive.
-  redirects: { '/work/t3dstudio': '/work/t3d/' },
+  // Projects that are no longer on the site. Old links still arrive.
+  redirects: { '/work/t3d': '/#work', '/work/t3dstudio': '/#work' },
+  markdown: { syntaxHighlight: false },
 });

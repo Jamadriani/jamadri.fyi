@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Level from '../components/Level.astro';
-import Viewer from '../components/Viewer.astro';
+import Desktop from '../components/Desktop.astro';
 import { getProjects } from '../projects.js';
 
 const projects = await getProjects();
@@ -14,7 +14,7 @@ const open = projects.filter(({ data }) => data.placeholder);
   <div id="work">
     <h2 class="sr">Work</h2>
     {finished.map(({ id, data }) => (
-      <article class:list={['world', { made: id === 't3d' }]} style={`--world:${data.color}`}>
+      <article class:list={['world', { made: id === 'glassbar' }]} style={`--world:${data.color}`}>
         <div class="words">
           <h3>{data.title}</h3>
           <p class="summary">{data.summary}</p>
@@ -22,20 +22,19 @@ const open = projects.filter(({ data }) => data.placeholder);
             <dt>Role</dt><dd>{data.role}</dd>
             <dt>Year</dt><dd>{data.year}</dd>
           </dl>
-          <p class="actions"><a class="button" href={`/work/${id}/`}>How it was made</a>{data.links.map((l) => <a class="link" href={l.href}>{l.label}</a>)}</p>
+          <p class="actions"><a class="button" href={`/work/${id}/`}>{`More about ${data.title}`}</a>{data.links.map((l) => <a class="link" href={l.href}>{l.label}</a>)}</p>
         </div>
-        {id === 't3d' && (
+        {id === 'glassbar' && (
           <div class="build">
             <div class="pin">
               <figure>
-                <Viewer model="/models/moka-pot.glb" alt="A moka pot built with T3D" />
-                <figcaption>A moka pot built with T3D. Drag to turn it</figcaption>
+                <Desktop window />
               </figure>
               <div class="walk" aria-hidden="true"><i></i><i></i><i></i><b><svg width="16" height="26" viewBox="0 0 16 26"><rect width="16" height="26" rx="8" fill="#ffd60a" /><rect x="5" y="6" width="9" height="5" rx="2.5" fill="#1d2124" /></svg></b></div>
               <ol class="steps">
-                <li><strong>Describe an object</strong> <span>In words, with pictures if you have them</span></li>
-                <li><strong>Your agent builds it</strong> <span>It writes a script, then checks its own renders</span></li>
-                <li><strong>Change any part</strong> <span>Click it and say what should be different</span></li>
+                <li><strong>See your wallpaper</strong> <span>The taskbar is clear while you’re on the desktop</span></li>
+                <li><strong>Maximize a window</strong> <span>The bar turns to dark frosted glass on that screen</span></li>
+                <li><strong>Restore it</strong> <span>The glass clears and the wallpaper is back</span></li>
               </ol>
             </div>
           </div>
@@ -63,3 +62,7 @@ const open = projects.filter(({ data }) => data.placeholder);
     </div>
   </section>
 </Base>
+<script>
+  import { startDesktop } from '../scripts/desktop.js';
+  document.querySelectorAll('.build').forEach(startDesktop);
+</script>

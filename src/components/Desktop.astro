@@ -1,0 +1,28 @@
+---
+// A simulated Windows 10 desktop with GlassBar running. The icons and the wallpaper
+// come from the GlassBar website. `window` adds a Notepad window that can be maximized.
+const { window = false, eager = false } = Astro.props;
+---
+<div class="desk" role="img" aria-label="A simulated Windows desktop: a lighthouse above blue waves, which show through the taskbar">
+  <img class="sea" src="/images/coast.webp" width="2172" height="724" alt="" loading={eager ? 'eager' : 'lazy'} />
+  {window && (
+    <div class="window" aria-hidden="true">
+      <div class="window-bar">glassbar.toml - Notepad<svg viewBox="0 0 90 10"><path d="M0 5h10M40 0h10v10H40zM80 0l10 10M90 0 80 10" /></svg></div>
+      <div class="window-menu"><span>File</span><span>Edit</span><span>Format</span><span>View</span><span>Help</span></div>
+      <pre>{`[states.maximized]\nenabled = true\nmode = "acrylic"\ncolor = "#132A50"\nopacity = 0.72`}</pre>
+    </div>
+  )}
+  <div class="bar" aria-hidden="true">
+    <i class="native"></i><i class="glass"></i>
+    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M1 4l9-1.3v8.4H1zm10.5-1.5L23 1v10.1H11.5zM1 12.6h9V21l-9-1.3zm10.5 0H23V23l-11.5-1.7z" /></svg>
+    <svg class="thin" viewBox="0 0 24 24"><circle cx="14" cy="10" r="7.5" /><path d="M8.5 15.5 2 22" /></svg>
+    <svg class="thin wide" viewBox="0 0 24 24"><path d="M2 3v18M22 3v18M6 6h12v12H6z" /></svg>
+    <svg viewBox="0 0 24 24"><path fill="#f6a624" d="M1 3h9l2 2h11v16H1z" /><path fill="#fcf7e4" d="M2 7h19v11H2z" /><path fill="#ffdb70" d="M1 9h22v12H1z" /><path fill="#3798d5" d="M9 16h6v2H9z" /></svg>
+    <svg class="wide" viewBox="0 0 24 24"><path fill="#85d9ff" d="M1 2h22v20H1z" /><circle cx="16" cy="8" r="3" fill="#fff7ae" /><path fill="#1474c8" d="M1 17l7-8 8 9 4-5 3 4v5H1z" /></svg>
+    <span></span>
+    <svg class="thin small wide" viewBox="0 0 24 24"><path d="m4 15 8-8 8 8" /></svg>
+    <svg class="small" viewBox="0 0 36 32" shape-rendering="crispEdges"><path fill="#095dd7" d="M3 2h30v3h2v22h-2v3H3v-3H1V5h2z" /><path fill="#56bcff" d="M4 5h28v17H4z" /><path fill="#a9e7ff" d="M4 5h22v3H14v3H9v3H4z" /><path fill="#102a63" d="M11 12h3v6h-3zm11 0h3v6h-3z" /><path fill="#fff" d="M5 24h3v3H5zm5 0h3v3h-3zm16 0h5v3h-5z" /></svg>
+    <svg class="thin small" viewBox="0 0 24 24"><path d="M1 8q11-9 22 0M5 12q7-6 14 0M8 16q4-4 8 0M11 20h2" /></svg>
+    <time>10:24 AM<br />12/27/2026</time>
+  </div>
+</div>
